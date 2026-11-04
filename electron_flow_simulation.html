@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Κίνηση Ηλεκτρονίων</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f0f2f0;--card:#fff;--border:#d8dcd8;
+  --text:#222;--muted:#666;--muted2:#aaa;
+  --cond-stroke:#aac8aa;--wire:#bbb;
+  --btn-bg:#f9f9f9;--btn-border:#ccc;
+  --blue:#378ADD;--blue-d:#185FA5;
+  --shadow:0 2px 18px rgba(0,0,0,0.08);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#181a18;--card:#222622;--border:#333;
+    --text:#ddd;--muted:#999;--muted2:#555;
+    --cond-stroke:#3a5a3a;--wire:#555;
+    --btn-bg:#2a2a2a;--btn-border:#444;
+    --shadow:0 2px 18px rgba(0,0,0,0.35);
+  }
+}
+body{
+  font-family:system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  padding:1.25rem 1rem 2rem;
+}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:1.25rem 1.5rem;
+  width:100%;max-width:800px;
+  box-shadow:var(--shadow);
+}
+h1{font-size:1rem;font-weight:600;text-align:center;margin-bottom:1rem;letter-spacing:.01em;}
+
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:1rem;}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;}
+.ctrl-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.ctrl-row{display:flex;align-items:center;gap:7px;}
+.ctrl-row input[type=range]{flex:1;min-width:150px;accent-color:var(--blue);cursor:pointer;}
+.ctrl-val{font-size:14px;font-weight:600;min-width:42px;text-align:right;color:var(--blue);}
+.material-btns{display:flex;gap:7px;}
+.mat-btn{padding:5px 13px;font-size:12px;font-weight:500;border-radius:7px;border:1px solid var(--btn-border);background:var(--btn-bg);cursor:pointer;color:var(--text);transition:all .15s;}
+.mat-btn.active{background:var(--blue);border-color:var(--blue-d);color:#fff;}
+.toggle-btn{padding:5px 13px;font-size:12px;font-weight:500;border-radius:7px;border:1px solid var(--btn-border);background:var(--btn-bg);cursor:pointer;color:var(--text);transition:all .15s;white-space:nowrap;}
+.toggle-btn.on{background:#e0ede0;border-color:#90b890;color:#1e5a1e;}
+@media(prefers-color-scheme:dark){.toggle-btn.on{background:#1a2e1a;border-color:#3a6a3a;color:#88c888;}}
+.fullscreen-btn{padding:5px 12px;font-size:12px;border-radius:7px;border:1px solid var(--btn-border);background:var(--btn-bg);cursor:pointer;color:var(--muted);transition:all .15s;}
+.fullscreen-btn:hover{border-color:var(--blue);color:var(--blue);}
+.reset-btn{padding:5px 13px;font-size:12px;font-weight:500;border-radius:7px;border:1px solid #c8a060;background:#fdf3e3;cursor:pointer;color:#8a5a10;transition:all .15s;}
+.reset-btn:hover{background:#f5e0b0;border-color:#a07030;}
+@media(prefers-color-scheme:dark){.reset-btn{background:#2a2010;border-color:#6a4a20;color:#c89040;}.reset-btn:hover{background:#3a3010;}}
+
+.sim-area{display:flex;gap:12px;align-items:flex-start;}
+canvas#sim{flex:1;display:block;border-radius:0;border:none;min-width:0;}
+
+.thermo-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px;}
+.thermo-label{font-size:10px;color:var(--muted);text-align:center;line-height:1.3;}
+
+.stats-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;margin-bottom:8px;}
+.stat-card{flex:1;min-width:110px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.stat-val{font-size:17px;font-weight:600;color:var(--text);}
+.stat-val span{font-size:11px;font-weight:400;color:var(--muted);}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.leg-line{width:18px;height:3px;flex-shrink:0;border-radius:2px;}
+
+.iv-panel{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
+.iv-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.iv-header h2{font-size:12px;font-weight:600;color:var(--muted);}
+canvas#iv{display:block;width:100%;border-radius:8px;border:1px solid var(--border);}
+
+:fullscreen body,:-webkit-full-screen body{justify-content:center;}
+:fullscreen .card,:-webkit-full-screen .card{max-width:100%;min-height:100vh;border-radius:0;overflow:auto;}
+</style>
+</head>
+<body>
+<div class="card" id="main-card">
+  <h1>Κίνηση Ηλεκτρονίων σε Μεταλλικό Αγωγό</h1>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Υλικό</span>
+      <div class="material-btns">
+        <button class="mat-btn active" id="btn-cu" onclick="setMaterial('cu')">Χαλκός (Cu)</button>
+        <button class="mat-btn" id="btn-fe" onclick="setMaterial('fe')">Σίδηρος (Fe)</button>
+      </div>
+    </div>
+    <div class="ctrl-group" style="flex:1;min-width:190px;">
+      <span class="ctrl-label">V<sub>A</sub> − V<sub>B</sub></span>
+      <div class="ctrl-row">
+        <span style="font-size:11px;color:var(--muted)">0</span>
+        <input type="range" id="voltage" min="0" max="20" step="1" value="3" oninput="updateVoltage(this.value)">
+        <span style="font-size:11px;color:var(--muted)">20</span>
+        <span class="ctrl-val" id="volt-display">3 V</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Επιλογές</span>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="toggle-btn" id="btn-heatsink" onclick="toggleHeatSink()">❄ Απαγωγός</button>
+        <button class="toggle-btn" id="btn-iv" onclick="toggleIV()">📈 Διάγρ. I-V</button>
+        <button class="reset-btn" onclick="fullReset()">↺ Επανεκκίνηση</button>
+        <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sim canvas + thermometer -->
+  <div class="sim-area">
+    <canvas id="sim" height="210"></canvas>
+    <div class="thermo-wrap">
+      <svg id="thermo-svg" width="36" height="170" viewBox="0 0 36 170">
+        <rect x="14" y="10" width="8" height="118" rx="4" fill="none" stroke="#bbb" stroke-width="1.5"/>
+        <clipPath id="tc"><rect x="14" y="10" width="8" height="118" rx="4"/></clipPath>
+        <rect id="thermo-fill" x="14" y="128" width="8" height="0" clip-path="url(#tc)" fill="#60a0dd"/>
+        <circle cx="18" cy="146" r="12" fill="#60a0dd" stroke="#bbb" stroke-width="1.5"/>
+        <line x1="22" y1="19"  x2="28" y2="19"  stroke="#aaa" stroke-width="1"/>
+        <line x1="22" y1="48"  x2="28" y2="48"  stroke="#aaa" stroke-width="1"/>
+        <line x1="22" y1="77"  x2="28" y2="77"  stroke="#aaa" stroke-width="1"/>
+        <line x1="22" y1="106" x2="28" y2="106" stroke="#aaa" stroke-width="1"/>
+        <line x1="22" y1="128" x2="28" y2="128" stroke="#aaa" stroke-width="1"/>
+      </svg>
+      <div class="thermo-label">Θερ-<br>μοκρ.</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-lbl">Τάση</div>
+      <div class="stat-val" id="disp-v">3 <span>V</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Αντίσταση</div>
+      <div class="stat-val" id="disp-r">10.0 <span>Ω</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Ένταση ρεύματος</div>
+      <div class="stat-val" id="disp-i">300 <span>mA</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">Ισχύς (θερμ.)</div>
+      <div class="stat-val" id="disp-p">0.90 <span>W</span></div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div>Ηλεκτρόνια (e⁻)</div>
+    <div class="leg-item"><div class="leg-dot" id="leg-ion" style="background:#E24B4A"></div><span id="leg-ion-label">Ιόντα Cu²⁺</span></div>
+    <div class="leg-item"><div class="leg-line" style="background:#D85A30"></div>Συμβ. ρεύμα (I)</div>
+    <div class="leg-item" style="margin-left:auto;font-size:11px;color:var(--muted);font-style:italic;" id="info-text"></div>
+  </div>
+
+  <!-- I-V panel -->
+  <div class="iv-panel" id="iv-panel" style="display:none;">
+    <div class="iv-header">
+      <h2>Διάγραμμα I-V</h2>
+      <span style="font-size:11px;color:var(--muted)">Μαύρη γραμμή = ιδανικό (χωρίς θέρμανση)</span>
+      <button class="toggle-btn" style="margin-left:auto;font-size:11px;padding:3px 10px;" onclick="clearIV()">✕ Καθαρισμός</button>
+    </div>
+    <canvas id="iv" height="200"></canvas>
+  </div>
+</div>
+
+<div style="margin-top:.6rem;font-size:10px;color:var(--muted2);text-align:center;line-height:1.8;">
+  <a href="https://ekfechanion.eu/physims/" style="color:inherit;text-decoration:none;font-weight:500;">Physims</a>
+  © 2026 by
+  <a href="https://ekfechanion.eu" style="color:inherit;text-decoration:none;font-weight:500;">Nikos Anastasakis</a>
+  is licensed under
+  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">CC BY-NC-SA 4.0</a>
+  <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg"  alt="CC"  style="max-width:1em;max-height:1em;margin-left:.25em;vertical-align:middle;opacity:.65;">
+  <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg"  alt="BY"  style="max-width:1em;max-height:1em;margin-left:.15em;vertical-align:middle;opacity:.65;">
+  <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg"  alt="NC"  style="max-width:1em;max-height:1em;margin-left:.15em;vertical-align:middle;opacity:.65;">
+  <img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg"  alt="SA"  style="max-width:1em;max-height:1em;margin-left:.15em;vertical-align:middle;opacity:.65;">
+</div>
+
+<script>
+/* ═══════════════════════════ STATE ═══════════════════════════ */
+let material  = 'cu';
+let voltage   = 3;
+let heatSink  = false;
+let showIV    = false;
+let tempLevel = 0;   // 0–1
+let ivData    = [];
+
+const MAT = {
+  cu:{ name:'Cu', R0:10,  ionColor:'#E24B4A', ionLabel:'Ιόντα Cu²⁺', resistivity:1, ionSize:9,  eCount:28, alpha:0.0039 },
+  fe:{ name:'Fe', R0:50,  ionColor:'#BA7517', ionLabel:'Ιόντα Fe²⁺', resistivity:5, ionSize:11, eCount:20, alpha:0.006  }
+};
+
+/* ═══════════════════════════ CANVAS ═══════════════════════════ */
+const canvas = document.getElementById('sim');
+const ctx    = canvas.getContext('2d');
+canvas.width=740; canvas.height=210;
+canvas.style.width=''; canvas.style.height='';
+let simCSSW=740, simCSSH=210; // CSS-space dimensions used by draw()
+const CY1=52, CY2=158;
+
+let electrons=[], ions=[];
+
+/* ═══════════════════════════ PHYSICS ═══════════════════════════ */
+function R(){ const m=MAT[material]; return m.R0*(1+m.alpha*tempLevel*200); }
+function I_mA(){ return voltage===0?0:(voltage/R())*1000; }
+function P_W(){ return (I_mA()/1000)*voltage; }
+
+/* ═══════════════════════════ TEMPERATURE ═══════════════════════ */
+function updateTemp(){
+  const drive=Math.min(1, P_W()/10); // 10W → saturation at 20V/Cu
+  if(heatSink){
+    tempLevel=Math.max(0, tempLevel-0.005);
+  } else {
+    if(drive>tempLevel) tempLevel=Math.min(1, tempLevel+0.0008*drive*60);
+    else tempLevel=Math.max(0, tempLevel-0.0003);
+  }
+}
+
+/* ═══════════════════════════ THERMOMETER ═══════════════════════ */
+function updateThermo(){
+  const fill=document.getElementById('thermo-fill');
+  const maxH=118, h=Math.round(maxH*tempLevel);
+  fill.setAttribute('y',128-h);
+  fill.setAttribute('height',h);
+  let r,g,b;
+  if(tempLevel<0.5){ const t=tempLevel*2; r=Math.round(96+(220-96)*t); g=Math.round(160+(90-160)*t); b=Math.round(221+(0-221)*t); }
+  else { const t=(tempLevel-.5)*2; r=Math.round(220+(210-220)*t); g=Math.round(90+(30-90)*t); b=0; }
+  const col=`rgb(${r},${g},${b})`;
+  fill.setAttribute('fill',col);
+  document.querySelector('#thermo-svg circle').setAttribute('fill',col);
+}
+
+/* ═══════════════════════════ STATS ═══════════════════════════ */
+function updateStats(){
+  document.getElementById('disp-v').innerHTML=voltage+' <span>V</span>';
+  document.getElementById('disp-r').innerHTML=R().toFixed(1)+' <span>Ω</span>';
+  document.getElementById('disp-i').innerHTML=I_mA().toFixed(0)+' <span>mA</span>';
+  document.getElementById('disp-p').innerHTML=P_W().toFixed(2)+' <span>W</span>';
+  const info=document.getElementById('info-text');
+  if(voltage===0){ info.textContent='ΔV = 0 → Δεν ρέει ρεύμα'; }
+  else { info.textContent='Ρεύμα: A → B  |  e⁻: B → A'; }
+}
+
+/* ═══════════════════════════ PARTICLES ═══════════════════════ */
+function initElectrons(){
+  electrons=[];
+  const m=MAT[material], cw=simCSSW, ch=CY2-CY1;
+  for(let i=0;i<m.eCount;i++){
+    electrons.push({ x:Math.random()*cw, y:CY1+Math.random()*ch,
+      vy:(Math.random()-.5)*1.6, tvx:(Math.random()-.5)*1.6, st:Math.random()*60 });
+  }
+  initIons();
+}
+function initIons(){
+  ions=[];
+  const cols=14,rows=4, cw=simCSSW, ch=CY2-CY1;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    ions.push({ x:(c+.5)*(cw/cols), y:CY1+(r+.5)*(ch/rows), ph:Math.random()*Math.PI*2 });
+  }
+}
+
+/* ═══════════════════════════ DRAW ═══════════════════════════ */
+function draw(){
+  const CW=simCSSW, CH=simCSSH;
+  updateTemp(); updateStats(); updateThermo();
+
+  ctx.clearRect(0,0,CW,CH);
+
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const bgCol  =isDark?'#222622':'#ffffff';
+  const textCol=isDark?'#bbb':'#444';
+
+  // conductor fill tinted by heat
+  const ti=tempLevel;
+  const cfR=isDark?Math.round(28+ti*45):Math.round(232+ti*23);
+  const cfG=isDark?Math.round(44-ti*12):Math.round(245-ti*60);
+  const cfB=isDark?Math.round(28-ti*12):Math.round(233-ti*140);
+  const condFill=`rgb(${cfR},${cfG},${cfB})`;
+  const condStroke=isDark?'#3a5a3a':'#aac8aa';
+
+  ctx.fillStyle=bgCol; ctx.fillRect(0,0,CW,CH);
+
+  const midY=(CY1+CY2)/2;
+
+  // ── open-ended conductor ──
+  ctx.fillStyle=condFill;
+  ctx.fillRect(0, CY1, CW, CY2-CY1);
+  ctx.strokeStyle=condStroke; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(0,CY1); ctx.lineTo(CW,CY1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,CY2); ctx.lineTo(CW,CY2); ctx.stroke();
+
+  // ── heat sink slab ──
+  if(heatSink){
+    const slabH=16;
+    ctx.fillStyle=isDark?'#1a3a4a':'#b8d8ec';
+    ctx.fillRect(0, CY1-slabH, CW, slabH);
+    ctx.strokeStyle='#5090b0'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(0,CY1-slabH); ctx.lineTo(CW,CY1-slabH); ctx.stroke();
+    ctx.strokeStyle='#6aaacb'; ctx.lineWidth=1;
+    const fins=18;
+    for(let i=0;i<=fins;i++){
+      const fx=i*(CW/fins);
+      ctx.beginPath(); ctx.moveTo(fx,CY1-slabH); ctx.lineTo(fx,CY1-slabH-8); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0,CY1-slabH-8); ctx.lineTo(CW,CY1-slabH-8); ctx.stroke();
+    ctx.font='10px system-ui,sans-serif'; ctx.fillStyle='#4080a0'; ctx.textAlign='center';
+    ctx.fillText('❄ Απαγωγός θερμότητας', CW/2, CY1-slabH-12);
+  }
+
+  // ── material label ──
+  ctx.font='bold 13px system-ui,sans-serif'; ctx.fillStyle=textCol+'99'; ctx.textAlign='center';
+  ctx.fillText(MAT[material].name, CW/2, midY+5);
+
+  // ── A & B labels ──
+  const colA='#D85A30', colB='#378ADD';
+  ctx.font='bold 13px system-ui,sans-serif';
+  ctx.fillStyle=colA; ctx.textAlign='left';  ctx.fillText('A (+)', 6, midY-16);
+  ctx.fillStyle=colB; ctx.textAlign='right'; ctx.fillText('B (−)', CW-6, midY-16);
+
+  // dashed edges
+  ctx.setLineDash([4,4]); ctx.strokeStyle=isDark?'#444':'#ccc'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,CY1); ctx.lineTo(0,CY2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CW,CY1); ctx.lineTo(CW,CY2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── ions ──
+  const t=Date.now()/1000;
+  const m=MAT[material];
+  const vib=(1+tempLevel*3)*m.resistivity/4;
+  ions.forEach(ion=>{
+    const dx=Math.sin(t*8+ion.ph)*vib;
+    const dy=Math.cos(t*6+ion.ph*1.3)*vib;
+    ctx.beginPath(); ctx.arc(ion.x+dx, ion.y+dy, m.ionSize/2, 0, Math.PI*2);
+    ctx.fillStyle=m.ionColor+'44'; ctx.fill();
+    ctx.strokeStyle=m.ionColor; ctx.lineWidth=1; ctx.stroke();
+    ctx.font=`bold ${m.ionSize-2}px sans-serif`;
+    ctx.fillStyle=m.ionColor; ctx.textAlign='center';
+    ctx.fillText('+', ion.x+dx, ion.y+dy+(m.ionSize-2)/2-1);
+  });
+
+  // ── electrons ──
+  const dspeed=voltage===0?0:(voltage/R())*14;
+  const thSpd=1+tempLevel*1.5;
+  electrons.forEach(e=>{
+    e.st-=1;
+    if(e.st<=0){
+      e.tvx=(Math.random()-.5)*2*thSpd;
+      e.vy=(Math.random()-.5)*2*thSpd;
+      e.st=18+Math.random()*35/(1+voltage*0.12);
+    }
+    e.x+=e.tvx-dspeed; // drift right→left
+    e.y+=e.vy;
+    if(e.x<0) e.x=simCSSW;
+    if(e.x>simCSSW) e.x=0;
+    if(e.y<CY1+4){e.y=CY1+4;e.vy*=-1;}
+    if(e.y>CY2-4){e.y=CY2-4;e.vy*=-1;}
+    ctx.beginPath(); ctx.arc(e.x,e.y,5,0,Math.PI*2);
+    ctx.fillStyle='#378ADD'; ctx.fill();
+    ctx.strokeStyle='#185FA5'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.font='bold 9px sans-serif'; ctx.fillStyle='#fff'; ctx.textAlign='center';
+    ctx.fillText('−',e.x,e.y+3.5);
+  });
+
+  // ── conventional current arrow ──
+  if(voltage!==0){
+    const Istr=I_mA().toFixed(0)+' mA';
+    const ay=CY1-28-(heatSink?24:0);
+    const ax1=40, ax2=CW-40;
+    ctx.beginPath(); ctx.moveTo(ax1,ay); ctx.lineTo(ax2,ay);
+    ctx.strokeStyle='#D85A30'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ax2,ay); ctx.lineTo(ax2-14,ay-6); ctx.lineTo(ax2-14,ay+6); ctx.closePath();
+    ctx.fillStyle='#D85A30'; ctx.fill();
+    ctx.font='bold 11px system-ui,sans-serif'; ctx.fillStyle='#D85A30'; ctx.textAlign='center';
+    ctx.fillText('I = '+Istr, CW/2, ay-8);
+  }
+
+  // ── electron arrow ──
+  if(voltage!==0){
+    const ay=CY2+22;
+    const ax1=40, ax2=CW-40;
+    ctx.beginPath(); ctx.moveTo(ax2,ay); ctx.lineTo(ax1,ay);
+    ctx.strokeStyle='#378ADD'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ax1,ay); ctx.lineTo(ax1+12,ay-5); ctx.lineTo(ax1+12,ay+5); ctx.closePath();
+    ctx.fillStyle='#378ADD'; ctx.fill();
+    ctx.font='10px system-ui,sans-serif'; ctx.fillStyle='#378ADD'; ctx.textAlign='center';
+    ctx.fillText('e⁻', CW/2, ay+12);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+/* ═══════════════════════════ I-V DIAGRAM ═══════════════════════ */
+function recordIVPoint(){
+  if(voltage===0) return;
+  const key=material+'_'+voltage;
+  ivData=ivData.filter(d=>d.key!==key);
+  ivData.push({ key, V:voltage, I:I_mA(), Iideal:(voltage/MAT[material].R0)*1000, mat:material });
+  if(showIV) drawIV();
+}
+
+function drawIV(){
+  const cvs=document.getElementById('iv');
+  const c=cvs.getContext('2d');
+  const IW=cvs.width, IH=cvs.height;
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const bg  =isDark?'#1c201c':'#f8f8f6';
+  const grid=isDark?'#2a2e2a':'#e8e8e4';
+  const axcol=isDark?'#666':'#aaa';
+  const txt =isDark?'#999':'#555';
+
+  c.fillStyle=bg; c.fillRect(0,0,IW,IH);
+
+  const ML=58,MR=24,MT=28,MB=40;
+  const pw=IW-ML-MR, ph=IH-MT-MB;
+  const OX=ML, OY=MT+ph; // origin: bottom-left (V=0, I=0)
+  // x: 0→20V, y: 0→Imax mA (positive only)
+  const maxV=20;
+  const maxI_cu=2000, maxI_fe=400;
+  const maxI=MAT[material].R0===10?maxI_cu:maxI_fe;
+
+  function toX(v){ return OX+(v/maxV)*pw; }
+  function toY(i){ return OY-(i/maxI)*ph; }
+
+  // grid
+  c.strokeStyle=grid; c.lineWidth=0.8;
+  for(let v=0;v<=maxV;v+=2){ c.beginPath();c.moveTo(toX(v),MT);c.lineTo(toX(v),OY);c.stroke(); }
+  const iStep=maxI/5;
+  for(let i=0;i<=maxI;i+=iStep){ c.beginPath();c.moveTo(OX,toY(i));c.lineTo(OX+pw,toY(i));c.stroke(); }
+
+  // axes
+  c.strokeStyle=axcol; c.lineWidth=1.2;
+  c.beginPath(); c.moveTo(OX,MT); c.lineTo(OX,OY+1); c.stroke();
+  c.beginPath(); c.moveTo(OX-1,OY); c.lineTo(OX+pw,OY); c.stroke();
+
+  // axis labels
+  c.font='11px system-ui,sans-serif'; c.fillStyle=txt; c.textAlign='center';
+  c.fillText('V (Volt)', OX+pw/2, IH-5);
+  c.save(); c.translate(13,MT+ph/2); c.rotate(-Math.PI/2);
+  c.fillText('I (mA)',0,0); c.restore();
+
+  // tick labels V
+  [0,2,4,6,8,10,12,14,16,18,20].forEach(v=>{
+    c.fillStyle=txt; c.textAlign='center';
+    c.fillText(v, toX(v), OY+14);
+  });
+  // tick labels I
+  for(let i=0;i<=maxI;i+=iStep){
+    c.textAlign='right'; c.fillStyle=txt;
+    c.fillText(Math.round(i), OX-5, toY(i)+4);
+  }
+
+  // ── ideal Ohm line (permanent, black/white, solid) ──
+  const R0=MAT[material].R0;
+  c.strokeStyle=isDark?'rgba(255,255,255,0.55)':'rgba(0,0,0,0.35)';
+  c.lineWidth=1.5; c.setLineDash([]);
+  c.beginPath();
+  c.moveTo(toX(0), toY(0));
+  c.lineTo(toX(maxV), toY((maxV/R0)*1000));
+  c.stroke();
+
+  // ideal line label
+  c.font='10px system-ui,sans-serif';
+  c.fillStyle=isDark?'rgba(255,255,255,0.4)':'rgba(0,0,0,0.3)';
+  c.textAlign='left';
+  const idealAt15=(15/R0)*1000;
+  if(idealAt15<maxI*0.95){
+    c.fillText('Ιδανικό (R₀)', toX(15)+4, toY(idealAt15)-4);
+  } else {
+    c.fillText('Ιδανικό (R₀)', toX(10)+4, toY((10/R0)*1000)-4);
+  }
+
+  // ── measured data points ──
+  // group by material & connect with line
+  ['cu','fe'].forEach(mat=>{
+    const pts=ivData.filter(d=>d.mat===mat).sort((a,b)=>a.V-b.V);
+    if(pts.length===0) return;
+    const col=mat==='cu'?'#E24B4A':'#BA7517';
+    // connecting line (actual I, with resistance increase)
+    c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash([3,3]);
+    c.beginPath();
+    pts.forEach((p,i)=>{ const x=toX(p.V),y=toY(p.I); i===0?c.moveTo(x,y):c.lineTo(x,y); });
+    c.stroke(); c.setLineDash([]);
+    // dots
+    pts.forEach(p=>{
+      c.beginPath(); c.arc(toX(p.V), toY(p.I), 5, 0, Math.PI*2);
+      c.fillStyle=col; c.fill();
+      c.strokeStyle=isDark?'#333':'#fff'; c.lineWidth=1.2; c.stroke();
+    });
+  });
+
+  // legend
+  const legendItems=[
+    [isDark?'rgba(255,255,255,0.5)':'rgba(0,0,0,0.3)', 'Ιδανικό (χωρίς θέρμανση)', 'line'],
+    ['#E24B4A','Cu — μετρημένο', 'dot'],
+    ['#BA7517','Fe — μετρημένο', 'dot'],
+  ];
+  c.font='10px system-ui,sans-serif';
+  legendItems.forEach(([col,lbl,type],i)=>{
+    const lx=OX+pw-10, ly=MT+10+i*16;
+    if(type==='line'){
+      c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash([]);
+      c.beginPath(); c.moveTo(lx-28,ly); c.lineTo(lx-8,ly); c.stroke();
+    } else {
+      c.beginPath(); c.arc(lx-18,ly,4,0,Math.PI*2);
+      c.fillStyle=col; c.fill();
+    }
+    c.fillStyle=txt; c.textAlign='right'; c.fillText(lbl, lx-2, ly+4);
+  });
+}
+
+function clearIV(){ ivData=[]; if(showIV) drawIV(); }
+
+/* ═══════════════════════════ UI HANDLERS ═══════════════════════ */
+function setMaterial(m){
+  material=m; tempLevel=0;
+  document.getElementById('btn-cu').classList.toggle('active',m==='cu');
+  document.getElementById('btn-fe').classList.toggle('active',m==='fe');
+  document.getElementById('leg-ion').style.background=MAT[m].ionColor;
+  document.getElementById('leg-ion-label').textContent=MAT[m].ionLabel;
+  initElectrons();
+  if(showIV){resizeIV();drawIV();}
+}
+
+function updateVoltage(v){
+  voltage=parseInt(v);
+  document.getElementById('volt-display').textContent=voltage+' V';
+  recordIVPoint();
+}
+
+function toggleHeatSink(){
+  heatSink=!heatSink;
+  document.getElementById('btn-heatsink').classList.toggle('on',heatSink);
+}
+
+function toggleIV(){
+  showIV=!showIV;
+  document.getElementById('btn-iv').classList.toggle('on',showIV);
+  document.getElementById('iv-panel').style.display=showIV?'block':'none';
+  if(showIV){resizeIV();drawIV();}
+}
+
+function resizeIV(){
+  const cvs=document.getElementById('iv');
+  cvs.width=document.getElementById('main-card').clientWidth-64||640;
+  cvs.height=200;
+}
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen&&document.exitFullscreen();
+  }
+}
+
+function fullReset(){
+  voltage=3;
+  document.getElementById('voltage').value=3;
+  document.getElementById('volt-display').textContent='3 V';
+  tempLevel=0;
+  heatSink=false;
+  document.getElementById('btn-heatsink').classList.remove('on');
+  ivData=[];
+  initElectrons();
+  if(showIV){resizeIV();drawIV();}
+}
+
+function resizeSimCanvas(){
+  const area=document.querySelector('.sim-area');
+  const thermo=document.querySelector('.thermo-wrap');
+  if(!area||!thermo) return;
+  const dpr=window.devicePixelRatio||1;
+  const cssW=area.clientWidth - thermo.offsetWidth - 12;
+  if(cssW<200) return;
+  const cssH=Math.round(cssW*0.285);
+  simCSSW=cssW; simCSSH=cssH;
+  canvas.style.width=cssW+'px';
+  canvas.style.height=cssH+'px';
+  canvas.width=Math.round(cssW*dpr);
+  canvas.height=Math.round(cssH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  initIons();
+  electrons.forEach(e=>{
+    e.x=Math.random()*simCSSW;
+    e.y=CY1+Math.random()*(CY2-CY1);
+  });
+}
+
+window.addEventListener('resize',()=>{
+  resizeSimCanvas();
+  if(showIV){resizeIV();drawIV();}
+});
+
+document.addEventListener('fullscreenchange',()=>{
+  setTimeout(()=>{
+    resizeSimCanvas();
+    if(showIV){resizeIV();drawIV();}
+  },100);
+});
+
+/* ═══════════════════════════ INIT ═══════════════════════════ */
+initElectrons();
+resizeSimCanvas();
+draw();
+setTimeout(recordIVPoint,200);
+</script>
+</body>
+</html>
