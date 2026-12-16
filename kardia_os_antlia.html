@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η καρδιά ως αντλία</title>
+<meta name="claude:search" content="Προσομοίωση στα ελληνικά της άντλησης της καρδιάς με ένα μπουκάλι κόκκινο νερό. Πιέζεις το μπουκάλι, μετράς τις πιέσεις σε ένα λεπτό και συγκρίνεις με τον καρδιακό ρυθμό. Δεύτερη καρτέλα με κόλπους, κοιλίες, βαλβίδες και φάσεις του παλμού, και ζωντανή ανατομική καρδιά με καρδιογράφημα.">
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#22201e;--mute:#6b6560;--red:#c62828;--line:#ddd6cf}
+@media (prefers-color-scheme:dark){:root{--bg:#191716;--card:#242120;--ink:#f1ece8;--mute:#a9a19b;--red:#ef5350;--line:#3b3634}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:720px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}p{margin:4px 0 12px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}</style>
+<div class="tabs" role="tablist"><button id="t1" role="tab">1. Το μπουκάλι</button><button id="t2" role="tab">2. Οι κοιλότητες</button><button id="t3" role="tab">3. Με μπουκάλια</button><button id="t4" role="tab">4. Ζωντανή καρδιά</button></div>
+<div id="v1">
+<h1>Η καρδιά ως αντλία</h1>
+<p>Πίεσε το μπουκάλι (ή το πλήκτρο Space). Πόσες φορές θα προλάβεις σε ένα λεπτό;</p>
+<style>
+canvas{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;touch-action:manipulation;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.stat span{display:block;font-size:.8rem;color:var(--mute)}
+.stat b{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button,select{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#squeeze{width:100%;background:var(--red);color:#fff;border:0;font-size:1.3rem;padding:16px}
+#squeeze:disabled{opacity:.5}
+#result{background:var(--card);border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;margin:12px 0}
+</style>
+<canvas id="c" width="720" height="360" aria-label="Μπουκάλι με κόκκινο νερό που αντλεί σε λεκάνη"></canvas>
+<div class="stats">
+<div class="stat"><span>Χρόνος που απομένει</span><b id="time">60 s</b></div>
+<div class="stat"><span>Πιέσεις</span><b id="count">0</b></div>
+<div class="stat"><span>Ρυθμός (ανά λεπτό)</span><b id="rate">0</b></div>
+<div class="stat"><span>«Αίμα» που αντλήθηκε</span><b id="vol">0,0 L</b></div>
+</div>
+<button id="squeeze">Πίεσε!</button>
+<div class="row">
+<label>Διάρκεια <select id="dur"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option></select></label>
+<button id="pause">Παύση</button>
+<button id="reset">Μηδενισμός</button>
+</div>
+<div class="row">
+<label>Ρυθμός καρδιάς <select id="bpm"><option value="70" selected>70 (ηρεμία)</option><option value="100">100 (περπάτημα)</option><option value="150">150 (έντονη άσκηση)</option></select></label>
+<button id="auto">Δείξε την καρδιά</button>
+</div>
+<div id="result" aria-live="polite">Η μέτρηση ξεκινά με την πρώτη πίεση.</div>
+<h2 style="font-size:1.1rem">Ερωτήσεις για συζήτηση</h2>
+<ol>
+<li>Κουράστηκε το χέρι σου; Τι σημαίνει αυτό για τον μυ της καρδιάς, που δεν σταματά ποτέ;</li>
+<li>Δοκίμασε με πραγματικό μπουκάλι: πώς αλλάζει η ορμή του νερού όταν πιέζεις πιο δυνατά ή πιο αδύναμα;</li>
+<li>Τι λείπει από το μοντέλο; (Σκέψου τις βαλβίδες και τις τέσσερις κοιλότητες.)</li>
+</ol>
+<p>Παραδοχή του μοντέλου: κάθε πίεση αντλεί περίπου 70 mL, όσο ένας παλμός ενήλικα σε ηρεμία.</p>
+</div>
+<div id="v2" hidden>
+<h1 id="h2t"></h1>
+<p id="bnote">Κάθε κοιλότητα είναι ένα μπουκάλι: οι κόλποι αναποδογυρισμένοι, οι κοιλίες όρθιες, με τη βαλβίδα ανάμεσα στα στόμια.</p>
+<p>Σχηματική καρδιά, όπως τη βλέπουμε από μπροστά: η δεξιά πλευρά της εμφανίζεται αριστερά μας.</p>
+<style>#h{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;display:block}
+#h text{fill:var(--ink);font:14px system-ui;text-anchor:middle}#h .ch text{fill:#fff;font-weight:700}
+#h.nonames .n{visibility:hidden}
+#phase{background:var(--card);border-left:5px solid var(--red);border-radius:8px;padding:10px 14px;margin:8px 0;min-height:5.5em}</style>
+<svg id="h" viewBox="0 0 600 470" role="img" aria-label="Σχηματική καρδιά με δύο κόλπους, δύο κοιλίες και βαλβίδες">
+<g fill="none" stroke-width="30" stroke-linejoin="round" opacity=".35">
+<path stroke="#1e6fd0" d="M40 80V175H170M200 370H60V440"/><path stroke="#d32f2f" d="M560 80V175H430M400 370H540V440"/></g>
+<g class="ch" id="ra"><path fill="#1e6fd0"/></g>
+<g class="ch" id="la"><path fill="#d32f2f"/></g>
+<g class="ch" id="rv"><path d="M150 265H290V410Q180 405 150 320Z" fill="#1e6fd0"/></g>
+<g class="ch" id="lv"><path d="M310 265H450V320Q420 420 310 435Z" fill="#d32f2f"/></g>
+<g id="dots"></g>
+<g class="ch" style="paint-order:stroke;stroke:#0007;stroke-width:3px"><text class="n" x="220" y="165"><tspan x="220">Δεξιός</tspan><tspan x="220" dy="18">κόλπος</tspan></text><text class="n" x="380" y="165"><tspan x="380">Αριστερός</tspan><tspan x="380" dy="18">κόλπος</tspan></text><text class="n" x="230" y="320"><tspan x="230">Δεξιά</tspan><tspan x="230" dy="18">κοιλία</tspan></text><text class="n" x="370" y="320"><tspan x="370">Αριστερή</tspan><tspan x="370" dy="18">κοιλία</tspan></text></g>
+<g id="valves" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none"><path id="av"/><path id="sl"/></g>
+<g class="n">
+<text x="75" y="40"><tspan x="75">Κοίλες φλέβες</tspan><tspan x="75" dy="18">(από το σώμα)</tspan></text>
+<text x="525" y="40"><tspan x="525">Πνευμονικές φλέβες</tspan><tspan x="525" dy="18">(από τους πνεύμονες)</tspan></text>
+<text x="80" y="458">Πνευμονική αρτηρία</text><text x="540" y="458">Αορτή</text>
+<text x="100" y="254">Τριγλώχινα</text><text x="500" y="254">Μιτροειδής</text>
+<text x="90" y="335">Μηνοειδής</text><text x="510" y="335">Μηνοειδής</text>
+</g>
+</svg>
+<div id="phase" aria-live="polite"></div>
+<div class="row">
+<button id="play">Παύση</button><button id="step">Επόμενη φάση</button>
+<label>Ταχύτητα <select id="slow"><option value="8" selected>Πολύ αργά</option><option value="4">Αργά</option><option value="1">Πραγματική (~70/λεπτό)</option></select></label>
+<label><input type="checkbox" id="hide"> Κρύψε τα ονόματα</label>
+</div>
+<p>Μπλε: αίμα φτωχό σε οξυγόνο. Κόκκινο: αίμα πλούσιο σε οξυγόνο. Στην πραγματική καρδιά οι αρτηρίες βγαίνουν από το πάνω μέρος των κοιλιών. Εδώ σχεδιάστηκαν στο πλάι για να φαίνεται καθαρά η ροή.</p>
+</div>
+<div id="v4" hidden>
+<h1>Η καρδιά σε λειτουργία</h1>
+<style>#r,#ecg{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}#ecg{margin-top:8px}
+#r text{fill:var(--ink);font:14px system-ui}#r .w{fill:#fff;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#0008;stroke-width:3px}
+#r.nonames text{visibility:hidden}</style>
+<svg id="r" viewBox="0 0 600 590" role="img" aria-label="Ανατομική καρδιά σε λειτουργία">
+<g fill="none" stroke-linecap="round">
+<path d="M445 130C462 200 470 300 470 565" stroke="#b71c1c" stroke-width="38"/>
+<path d="M165 565C165 450 165 360 205 310" stroke="#1565c0" stroke-width="36"/>
+<path d="M565 232H400M565 284H400" stroke="#e53935" stroke-width="22"/></g>
+<g id="heart"><path d="M150 240C140 190 230 175 265 210H335C370 170 475 185 468 260C470 300 450 330 447 345C468 430 425 525 375 550C280 530 170 470 155 360C135 320 140 270 150 240Z" fill="#b5555a" stroke="#7f2f36" stroke-width="3"/></g>
+<path id="c-ra" d="M165 225C150 270 155 340 200 345L255 340C265 300 262 240 245 215C220 190 180 195 165 225Z" fill="#1e6fd0"/>
+<path id="c-la" d="M345 215C375 185 435 195 445 240C450 280 430 320 395 322L340 318C332 285 332 240 345 215Z" fill="#d32f2f"/>
+<path id="c-rv" d="M180 362L285 350C305 385 320 450 335 500C270 490 195 450 180 362Z" fill="#1e6fd0"/>
+<path id="c-lv" d="M318 338L420 335C435 390 420 470 372 515C345 470 310 400 318 338Z" fill="#d32f2f"/>
+<g fill="none" stroke-linecap="round">
+<path d="M185 40C185 110 190 160 200 215" stroke="#1565c0" stroke-width="38"/>
+<path d="M325 352C320 280 312 160 332 115C352 65 435 70 445 130" stroke="#c62828" stroke-width="40"/>
+<path d="M345 85L335 35M385 72V28M422 85L440 40" stroke="#c62828" stroke-width="16"/>
+<path d="M285 358C280 300 275 230 300 190M300 190C250 150 180 170 80 162M300 190C360 160 440 185 540 170" stroke="#1976d2" stroke-width="32"/></g>
+<g id="d4"></g>
+<g id="val4" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"><path id="av4"/><path id="sl4"/></g>
+<text class="w" x="208" y="262">ΔΚ</text><text class="w" x="405" y="258">ΑΚ</text><text class="w" x="232" y="420">ΔΚοιλ.</text><text class="w" x="382" y="405">ΑΚοιλ.</text>
+<text x="30" y="35">Άνω κοίλη φλέβα</text><text x="12" y="555">Κάτω κοίλη</text><text x="455" y="30">Αορτή</text>
+<text x="12" y="132">Πνευμονική αρτηρία</text><text x="472" y="325">Πνευμονικές</text><text x="490" y="343">φλέβες</text>
+</svg>
+<svg id="ecg" viewBox="0 0 600 110" aria-label="Ηλεκτροκαρδιογράφημα"><text x="10" y="18" style="fill:var(--mute);font:13px system-ui">Ηλεκτροκαρδιογράφημα (σχηματικό)</text><path id="trace" fill="none" stroke="#2e9e5b" stroke-width="2.5"/></svg>
+<div class="stats"><div class="stat"><span>Φάση</span><b id="ph4" style="font-size:1.05rem"></b></div>
+<div class="stat"><span>Παλμοί ανά λεπτό</span><b id="hr">70</b></div><div class="stat"><span>Παροχή αίματος</span><b id="co">4,9 L/min</b></div></div>
+<div class="row"><label style="flex:1;min-width:220px">Καρδιακός ρυθμός <input type="range" id="rng" min="40" max="180" value="70" style="width:100%"></label>
+<label>Κίνηση <select id="sp"><option value="1">Πραγματική</option><option value="0.5">Μισή ταχύτητα</option><option value="0.2" selected>Αργή</option></select></label></div>
+<div class="row"><button id="p4">Παύση</button><button id="snd">Ήχοι καρδιάς: όχι</button><label><input type="checkbox" id="h4"> Κρύψε τα ονόματα</label></div>
+<p>ΔΚ, ΑΚ: δεξιός και αριστερός κόλπος. ΔΚοιλ., ΑΚοιλ.: δεξιά και αριστερή κοιλία. Το μοντέλο κρατά σταθερό τον όγκο παλμού στα 70 mL. Στην πραγματικότητα αυξάνεται στην άσκηση.</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+let count=0,elapsed=0,state='idle',auto=false,autoT=0,squeeze=0,drops=[],last=performance.now();
+const dur=()=>+$('dur').value, fmt=x=>x.toFixed(1).replace('.',',');
+function spray(){
+  squeeze=1;
+  for(let i=0;i<45;i++)drops.push({x:250+Math.random()*4,y:92,vx:190+Math.random()*50,vy:-190-Math.random()*40,d:i*.004});
+}
+function press(){
+  if(auto||state==='paused'||state==='done')return;
+  state='run';count++;spray();ui();
+}
+function ui(){
+  $('time').textContent=Math.ceil(dur()-elapsed)+' s';
+  $('count').textContent=count;
+  $('rate').textContent=auto?$('bpm').value:(elapsed>2?Math.round(count*60/elapsed):0);
+  $('vol').textContent=fmt(count*.07)+' L';
+  $('pause').textContent=state==='paused'?'Συνέχεια':'Παύση';
+  $('squeeze').disabled=auto||state==='paused'||state==='done';
+  $('auto').textContent=auto?'Σταμάτα την καρδιά':'Δείξε την καρδιά';
+}
+function reset(){count=0;elapsed=0;state='idle';auto=false;drops=[];$('result').textContent='Η μέτρηση ξεκινά με την πρώτη πίεση.';ui()}
+function finish(){
+  state='done';
+  const r=Math.round(count*60/dur()),h=+$('bpm').value;
+  $('result').textContent=`Έκανες ${count} πιέσεις σε ${dur()} s, δηλαδή ${r} ανά λεπτό. Η καρδιά στους ${h} παλμούς αντλεί περίπου ${fmt(h*.07)} L το λεπτό, εσύ ${fmt(r*.07)} L. `+
+    (r>=h?'Έφτασες τον ρυθμό της! Θα άντεχες όμως όλη την ημέρα; Στους 70 παλμούς είναι περίπου 100.000 χτύποι.':'Η καρδιά είναι πιο γρήγορη, και δεν ξεκουράζεται ποτέ.');
+}
+function draw(){
+  const ink=getComputedStyle(document.body).color;
+  g.clearRect(0,0,720,360);
+  const s=squeeze*28;
+  const bottle=()=>{g.beginPath();g.moveTo(215,95);g.lineTo(215,125);g.quadraticCurveTo(150,140,150,180);
+    g.quadraticCurveTo(150+s*2,235,150,310);g.quadraticCurveTo(150,330,175,330);g.lineTo(275,330);g.quadraticCurveTo(300,330,300,310);
+    g.quadraticCurveTo(300-s*2,235,300,180);g.quadraticCurveTo(300,140,255,125);g.lineTo(255,95);g.closePath()};
+  g.save();bottle();g.clip();g.fillStyle='#d32f2f';g.fillRect(140,160-s,180,200);g.restore();
+  bottle();g.strokeStyle=ink;g.lineWidth=3;g.stroke();
+  g.fillStyle=ink;g.fillRect(222,84,26,11);
+  g.fillStyle='#d32f2f';g.fillRect(432,300,216,42);
+  g.beginPath();g.moveTo(420,265);g.lineTo(432,345);g.lineTo(648,345);g.lineTo(660,265);g.stroke();
+  for(const p of drops)if(p.d<=0){g.beginPath();g.arc(p.x,p.y,4,0,7);g.fill()}
+  g.fillStyle=ink;g.font='16px system-ui';g.textAlign='center';
+  g.fillText('Μπουκάλι = καρδιά',225,354);g.fillText('Λεκάνη = σώμα',540,258);
+  if(auto){g.font='bold 22px system-ui';g.fillText('Αυτόματη άντληση: '+$('bpm').value+' / λεπτό',460,36)}
+}
+function tick(now){
+  const dt=Math.min((now-last)/1000,.1);last=now;
+  if(state!=='paused'){
+    if(auto){autoT+=dt;const p=60/+$('bpm').value;if(autoT>=p){autoT-=p;spray()}}
+    else if(state==='run'){elapsed=Math.min(elapsed+dt,dur());if(elapsed>=dur())finish();ui()}
+    squeeze=Math.max(0,squeeze-dt*5);
+    for(const p of drops){if(p.d>0){p.d-=dt;continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt}
+    drops=drops.filter(p=>p.y<300);
+  }
+  draw();requestAnimationFrame(tick);
+}
+$('squeeze').onpointerdown=press;cv.onpointerdown=press;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!$('v1').hidden&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat)press()}});
+addEventListener('keyup',e=>{if(e.code==='Space'&&!$('v1').hidden)e.preventDefault()});
+$('squeeze').onclick=e=>{if(e.detail===0)press()};
+$('pause').onclick=()=>{if(state==='paused')state=auto||!count?'idle':'run';else if(state!=='done')state='paused';ui()};
+$('reset').onclick=reset;$('dur').onchange=reset;
+$('bpm').onchange=ui;
+$('auto').onclick=()=>{const on=!auto;reset();auto=on;autoT=9;ui()};
+ui();requestAnimationFrame(tick);
+
+// κοιλότητες
+const PH=[
+ {d:.45,av:true,a:1,v:1,flow:['vein','av'],t:'<b>1. Διαστολή (χαλάρωση)</b><br>Όλη η καρδιά χαλαρώνει. Το αίμα μπαίνει στους κόλπους και περνά στις κοιλίες. Οι κολποκοιλιακές βαλβίδες είναι ανοιχτές, οι μηνοειδείς κλειστές.'},
+ {d:.1,av:true,a:.82,v:1.03,flow:['av'],t:'<b>2. Συστολή των κόλπων</b><br>Οι κόλποι συστέλλονται και σπρώχνουν το υπόλοιπο αίμα στις κοιλίες.'},
+ {d:.3,av:false,a:1.04,v:.84,flow:['vein','art'],t:'<b>3. Συστολή των κοιλιών</b><br>Οι κοιλίες συστέλλονται. Οι κολποκοιλιακές βαλβίδες κλείνουν, οι μηνοειδείς ανοίγουν και το αίμα φεύγει προς τους πνεύμονες και το σώμα.'}];
+const SHAPES={
+ plain:{ra:'M180 130H260Q290 130 290 160V195Q290 225 260 225H180Q150 225 150 195V160Q150 130 180 130Z',
+  rv:'M150 265H290V410Q180 405 150 320Z',lv:'M310 265H450V320Q420 420 310 435Z'},
+ bottle:{ra:'M170 140Q170 122 190 122H250Q270 122 270 140V192Q270 210 235 218V240H205V218Q170 210 170 192Z',
+  rv:'M205 258H235V280Q290 290 290 320V408Q290 422 272 422H168Q150 422 150 408V320Q150 290 205 280Z'}};
+const mirror=d=>d.replace(/([MQL])?([\d.]+) ([\d.]+)|H([\d.]+)/g,(m,c,x,y,h)=>h?'H'+(600-h):(c||' ')+(600-x)+' '+y);
+SHAPES.plain.la=mirror(SHAPES.plain.ra);SHAPES.bottle.la=mirror(SHAPES.bottle.ra);SHAPES.bottle.lv=mirror(SHAPES.bottle.rv);
+let bottles=false;
+function shapes(){for(const id of ['ra','la','rv','lv']){const e=$(id).firstElementChild;
+  e.setAttribute('d',SHAPES[bottles?'bottle':'plain'][id]);e.style.stroke=bottles?'var(--ink)':'none';e.style.strokeWidth=3}}
+const ROUTES={vein:[[[40,80],[40,175],[165,175]],[[560,80],[560,175],[435,175]]],
+ av:[[[220,190],[220,310]],[[380,190],[380,310]]],
+ art:[[[220,370],[60,370],[60,440]],[[380,370],[540,370],[540,440]]]};
+const dots=[];
+for(const [kind,rs] of Object.entries(ROUTES))rs.forEach((pts,side)=>{
+  for(let i=0;i<7;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r',6);c.setAttribute('fill',side?'#d32f2f':'#1e6fd0');c.setAttribute('stroke','#fff');$('dots').append(c);
+    dots.push({c,kind,pts,u:i/7})}});
+function at(pts,u){
+  const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]));let d=u*L.reduce((a,b)=>a+b),i=0;
+  while(i<L.length-1&&d>L[i])d-=L[i++];
+  return [0,1].map(k=>pts[i][k]+(pts[i+1][k]-pts[i][k])*d/L[i]);
+}
+let ph=0,pt=0,playing=true,last2=performance.now();
+function squeezeBox(id,k){const b=$(id).firstElementChild.getBBox(),x=b.x+b.width/2,y=b.y+b.height/2;
+  $(id).style.transform=`translate(${x}px,${y}px) scale(${k},${bottles?1:k}) translate(${-x}px,${-y}px)`;$(id).style.transition='transform .2s'}
+function show(){
+  const p=PH[ph];$('phase').innerHTML=p.t;
+  squeezeBox('ra',p.a);squeezeBox('la',p.a);squeezeBox('rv',p.v);squeezeBox('lv',p.v);
+  $('av').setAttribute('d',[220,380].map(x=>p.av?`M${x-22} 248l6 22M${x+22} 248l-6 22`:`M${x-22} 248L${x} 257L${x+22} 248`).join(''));
+  $('sl').setAttribute('d',[135,465].map(x=>p.av?`M${x} 355V385`:`M${x-10} 355h20M${x-10} 385h20`).join(''));
+  for(const d of dots)d.c.style.opacity=p.flow.includes(d.kind)?1:.25;
+  $('play').textContent=playing?'Παύση':'Αναπαραγωγή';
+}
+function beat(now){
+  const dt=Math.min((now-last2)/1000,.1);last2=now;
+  if(!$('v2').hidden){
+    const k=+$('slow').value;
+    if(playing){pt+=dt;if(pt>=PH[ph].d*k){pt=0;ph=(ph+1)%3;show()}}
+    for(const d of dots){
+      if(PH[ph].flow.includes(d.kind))d.u=(d.u+dt*(k==1?1.6:.4))%1;
+      const [x,y]=at(d.pts,d.u);d.c.setAttribute('cx',x);d.c.setAttribute('cy',y);
+    }
+  }
+  requestAnimationFrame(beat);
+}
+$('play').onclick=()=>{playing=!playing;show()};
+$('step').onclick=()=>{playing=false;pt=0;ph=(ph+1)%3;show()};
+$('hide').onchange=e=>$('h').classList.toggle('nonames',e.target.checked);
+function tab(n){
+  $('v1').hidden=n!==1;$('v2').hidden=n!==2&&n!==3;$('v4').hidden=n!==4;$('t4').setAttribute('aria-selected',n===4);$('t3').setAttribute('aria-selected',n===3);bottles=n===3;
+  $('h2t').textContent=bottles?'Η καρδιά με τέσσερα μπουκάλια':'Οι τέσσερις κοιλότητες';$('bnote').hidden=!bottles;
+  $('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);
+  if(n===4&&state==='run'){state='paused';ui()}
+  if(n===2||n===3){shapes();if(state==='run')state='paused';ui();show()}
+}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);
+tab(1);requestAnimationFrame(beat);
+
+// ζωντανή καρδιά
+const R4={vein:[['#1e6fd0',[[185,40],[190,160],[208,260]]],['#1e6fd0',[[165,565],[167,400],[208,310]]],['#d32f2f',[[565,232],[400,240]]],['#d32f2f',[[565,284],[400,272]]]],
+ av:[['#1e6fd0',[[208,280],[222,360],[265,440]]],['#d32f2f',[[390,265],[375,335],[372,450]]]],
+ art:[['#1e6fd0',[[290,455],[285,355],[278,260],[300,190],[220,162],[80,162]]],['#1e6fd0',[[290,455],[285,355],[278,260],[300,190],[420,175],[540,170]]],['#d32f2f',[[370,455],[325,350],[316,200],[332,115],[385,80],[440,115],[462,250],[470,565]]]]};
+const d4=[];
+for(const [kind,rs] of Object.entries(R4))for(const [col,pts] of rs)for(let i=0;i<8;i++){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',5.5);c.setAttribute('fill',col);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width',1.5);$('d4').append(c);d4.push({c,kind,pts,u:i/8})}
+const NAMES=['Συστολή κόλπων','Συστολή κοιλιών','Διαστολή'];
+let f=0,run4=true,prev=-1,ac=null,last4=performance.now();
+function times(){const T=60/+$('rng').value,k=Math.sqrt(T/.8),a=.1*k/T,v=.3*k/T;return{T,a,v}}
+function thump(hz){if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+  o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.6,t+.1);v.gain.setValueAtTime(.6,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.13)}
+const bump=(x,c,w,h)=>h*Math.exp(-(((x-c)/w)**2));
+function ecg(x){const {T,a,v}=times(),t=x*T,A=a*T,V=v*T;
+  return bump(t,A*.3,.025,8)+bump(t,A-.02,.008,-7)+bump(t,A,.01,48)+bump(t,A+.022,.009,-13)+bump(t,A+V*.85,.04,14)}
+function beat4(now){
+  const dt=Math.min((now-last4)/1000,.1)*+$('sp').value;last4=now;
+  if(!$('v4').hidden){
+    const {T,a,v}=times();if(run4)f=(f+dt/T)%1;
+    const ph=f<a?0:f<a+v?1:2,flow=[['av'],['art','vein'],['vein','av']][ph];
+    if(ph!==prev){if(prev>=0&&run4){if(ph===1)thump(100);if(ph===2&&prev===1)thump(140)}prev=ph;
+      $('ph4').textContent=NAMES[ph];
+      $('av4').setAttribute('d',[[222,352],[376,332]].map(([x,y])=>ph===1?`M${x-28} ${y}L${x} ${y+7}L${x+28} ${y}`:`M${x-30} ${y}l9 22M${x+30} ${y}l-9 22`).join(''));
+      $('sl4').setAttribute('d',[[283,345],[325,338]].map(([x,y])=>ph===1?`M${x-17} ${y-10}v20M${x+17} ${y-10}v20`:`M${x-17} ${y}h34`).join(''))}
+    const atr=ph===0?1-.16*Math.sin(Math.PI*f/a):1,ven=ph===1?1-.16*Math.sin(Math.PI*(f-a)/v):1;
+    for(const id of ['ra','la','rv','lv']){const e=$('c-'+id);e.style.transformBox='fill-box';e.style.transformOrigin='center';e.style.transform=`scale(${id[1]==='a'?atr:ven})`}
+    const h=$('heart');h.style.transformOrigin='310px 360px';h.style.transform=`scale(${1-(1-ven)*.3})`;
+    for(const d of d4){if(run4&&flow.includes(d.kind))d.u=(d.u+dt*(d.kind==='art'?.9:1.2)/T*.8)%1;
+      const [x,y]=at(d.pts,d.u);d.c.setAttribute('cx',x);d.c.setAttribute('cy',y);d.c.style.opacity=flow.includes(d.kind)?1:0}
+    let p='';const win=3/T;for(let x=0;x<=600;x+=1){const u=((f-(600-x)/600*win)%1+1)%1;p+=(x?'L':'M')+x+' '+(78-ecg(u)).toFixed(1)}
+    $('trace').setAttribute('d',p);
+  }
+  requestAnimationFrame(beat4);
+}
+$('rng').oninput=()=>{const b=+$('rng').value;$('hr').textContent=b;$('co').textContent=fmt(b*.07)+' L/min'};
+$('p4').onclick=()=>{run4=!run4;$('p4').textContent=run4?'Παύση':'Αναπαραγωγή'};
+$('snd').onclick=()=>{if(ac){ac.close();ac=null}else ac=new (window.AudioContext||window.webkitAudioContext)();$('snd').textContent='Ήχοι καρδιάς: '+(ac?'ναι':'όχι')};
+$('h4').onchange=e=>$('r').classList.toggle('nonames',e.target.checked);
+$('t4').onclick=()=>tab(4);requestAnimationFrame(beat4);
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Βαλβίδες μονόδρομης ροής</title>
+<meta name="claude:search" content="Προσομοίωση στα ελληνικά βαλβίδων μονόδρομης ροής με δύο δοχεία υγρού, έμβολο και δύο σωλήνες με καπάκια, ώστε το υγρό να κυκλοφορεί. Μοντέλο για τη λειτουργία της καρδιάς. Περιέχει οδηγίες κατασκευής.">
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#22201e;--mute:#6b6560;--line:#ddd6cf}
+@media (prefers-color-scheme:dark){:root{--bg:#191716;--card:#242120;--ink:#f1ece8;--mute:#a9a19b;--line:#3b3634}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Βαλβίδες μονόδρομης ροής</h1>
+<p>Πίεσε και τράβηξε το έμβολο. Ποιο καπάκι ανοίγει και προς τα πού πηγαίνει το υγρό;</p>
+<style>
+canvas{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#say{background:var(--card);border-left:5px solid #2e7d32;border-radius:8px;padding:10px 14px;min-height:3em}
+</style>
+<canvas id="c" width="720" height="400" aria-label="Δύο δοχεία με υγρό, ενωμένα με δύο σωλήνες με καπάκια"></canvas>
+<div class="box" style="margin:8px 0"><label><b>Έμβολο του Α</b> (πάνω: τραβάω, κάτω: πιέζω)<input type="range" id="va" min="0.4" max="1.2" step="0.01" value="1.2"></label></div>
+<div class="row"><button id="push">Πίεσε</button><button id="pull">Τράβηξε</button><button id="auto">Αυτόματη άντληση</button><button id="pause">Παύση</button><button id="reset">Μηδενισμός</button></div>
+<div id="say" aria-live="polite"></div>
+<div class="row"><label><input type="checkbox" id="heart"> Ονόματα της καρδιάς</label><label><input type="checkbox" id="leak1"> Χαλασμένη βαλβίδα εξόδου</label><label><input type="checkbox" id="leak2"> Χαλασμένη βαλβίδα επιστροφής</label></div>
+<div class="box" id="stats"></div>
+<h2>Η κατασκευή</h2>
+<p><b>Υλικά:</b> 2 διαφανή πλαστικά δοχεία, 2 σωλήνες με φαρδύ στόμιο, λεπτό πλαστικό για 2 καπάκια, αδιάβροχη ταινία, θερμόκολλα, νερό με κόκκινο χρώμα ζαχαροπλαστικής. Για έμβολο: μαλακό μπουκάλι ως δοχείο Α, που το πιέζεις με το χέρι, ή μεγάλη σύριγγα χωρίς βελόνα.</p>
+<ol>
+<li>Άνοιξε σε κάθε δοχείο δύο τρύπες χαμηλά, τη μία πάνω από την άλλη (τις ανοίγει ο εκπαιδευτικός).</li>
+<li>Κόλλησε καπάκι στην άκρη του πάνω σωλήνα που βλέπει στο δοχείο Β, μόνο από τη μία πλευρά.</li>
+<li>Κόλλησε καπάκι στην άκρη του κάτω σωλήνα που βλέπει στο δοχείο Α.</li>
+<li>Ένωσε τα δοχεία, σφράγισε τις ενώσεις και άφησε το Β ανοιχτό από πάνω.</li>
+<li>Γέμισε με νερό, βγάλε τον αέρα από το Α και κλείσε το. Δοκίμασε πάνω από λεκάνη.</li>
+</ol>
+<h2>Συζητάμε</h2>
+<ol>
+<li>Γιατί όταν πιέζεις το υγρό περνά μόνο από τον πάνω σωλήνα;</li>
+<li>Τι αλλάζει αν χαλάσει μία από τις δύο βαλβίδες;</li>
+<li>Ποιες βαλβίδες της καρδιάς κάνουν την ίδια δουλειά;</li>
+</ol>
+<p>Μοντέλο: το υγρό θεωρείται ασυμπίεστο και τα καπάκια αβαρή. Μια χαλασμένη βαλβίδα αφήνει εδώ το μισό υγρό να περάσει ανάποδα, ως παραδοχή για να φαίνεται η διαρροή.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+let v=1.2,target=1.2,auto=false,paused=false,phase=0,out=0,ret=0,move=0,off=0,last=performance.now();
+const num=x=>x.toFixed(2).replace('.',',');
+function labels(){$('auto').textContent=auto?'Σταμάτα την άντληση':'Αυτόματη άντληση';$('pause').textContent=paused?'Συνέχεια':'Παύση'}
+function set(t){auto=false;paused=false;target=t;$('va').value=t;labels()}
+function step(dt){
+  if(auto){phase+=dt;target=.8+.4*Math.cos(phase*2);$('va').value=target}
+  const d=Math.max(-.5*dt,Math.min(.5*dt,target-v));v+=d;
+  move=Math.abs(d)<1e-6?0:Math.sign(d);off=(off+dt*60)%24;
+  const q=Math.abs(d),l1=$('leak1').checked,l2=$('leak2').checked;
+  // καθαρή ροή προς τα εμπρός από κάθε σωλήνα (αρνητική = ανάποδα)
+  if(move<0){out+=q*(l2?.5:1);if(l2)ret-=q*.5}
+  if(move>0){ret+=q*(l1?.5:1);if(l1)out-=q*.5}
+}
+function line(p,w,col){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+// σωλήνας: fwd = επιτρεπτή φορά (+1 δεξιά), f = πραγματική ροή
+function pipe(y,fwd,f,name,ink,mute){
+  g.fillStyle='#d32f2f';g.fillRect(248,y,224,36);
+  line([[250,y],[470,y]],4,ink);line([[250,y+36],[470,y+36]],4,ink);
+  if(f)for(let x=0;x<216;x+=24){const px=252+(f>0?(x+off)%216:216-(x+off)%216);g.beginPath();g.arc(px,y+25,4,0,7);g.fillStyle='#fff';g.fill()}
+  const open=f&&Math.sign(f)===fwd,broken=f&&!open,a=open?fwd*1.1:broken?-fwd*.5:0;
+  line([[360,y+2],[360+Math.sin(a)*32,y+2+Math.cos(a)*32]],7,broken?'#ffb300':'#2e7d32');
+  line([[360-6*fwd,y+36],[360-6*fwd,y+27]],6,ink);
+  g.fillStyle=ink;g.fillText(`${name}: ${open?'ανοιχτή':broken?'ΔΙΑΡΡΟΗ':'κλειστή'} (${fwd>0?'→':'←'})`,360,y-10);
+}
+function draw(){
+  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink'),mute=css.getPropertyValue('--mute'),h=$('heart').checked;
+  g.clearRect(0,0,720,400);g.textAlign='center';g.font='bold 15px system-ui';
+  const yA=360-200*v,yB=360-130*(2.4-v);
+  g.fillStyle='#d32f2f';g.fillRect(60,yA,190,360-yA);g.fillRect(470,yB,190,360-yB);
+  line([[60,60],[60,360],[250,360],[250,60]],4,ink);line([[470,60],[470,360],[660,360],[660,60]],4,ink);
+  g.fillStyle='#8d6e63';g.fillRect(62,yA-18,186,18);g.fillRect(149,yA-62,12,44);g.fillRect(121,yA-70,68,10);
+  const l1=$('leak1').checked,l2=$('leak2').checked;
+  pipe(210,1,move<0?1:(move>0&&l1?-1:0),h?'Αορτική':'Έξοδος',ink,mute);
+  pipe(305,-1,move>0?-1:(move<0&&l2?1:0),h?'Μιτροειδής':'Επιστροφή',ink,mute);
+  g.fillStyle=ink;g.font='bold 16px system-ui';
+  g.fillText(h?'Αριστερή κοιλία':'Δοχείο Α',155,388);g.fillText(h?'Σώμα':'Δοχείο Β (ανοιχτό)',565,388);
+  const A=h?'την κοιλία':'το Α',B=h?'το σώμα':'το Β';
+  $('say').textContent=move<0?`Πιέζω: η πίεση στ${A.slice(1)} ανεβαίνει. Το υγρό φεύγει από τον πάνω σωλήνα προς ${B}.${l2?' Ένα μέρος γυρίζει ανάποδα από τη χαλασμένη βαλβίδα.':''}${h?' Αυτό είναι η συστολή.':''}`
+   :move>0?`Τραβάω: η πίεση στ${A.slice(1)} πέφτει. Το υγρό επιστρέφει από τον κάτω σωλήνα.${l1?' Ένα μέρος γυρίζει και από τον πάνω, λόγω της χαλασμένης βαλβίδας.':''}${h?' Αυτό είναι η διαστολή.':''}`
+   :'Το έμβολο είναι ακίνητο: τα δύο καπάκια μένουν κλειστά.';
+  $('stats').textContent=`Υγρό στο Α: ${num(v)} L · στο Β: ${num(2.4-v)} L · Καθαρή ποσότητα που προχώρησε από την έξοδο: ${num(Math.max(0,out))} L`;
+}
+function tick(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!paused)step(dt);else move=0;draw();requestAnimationFrame(tick)}
+$('va').oninput=e=>set(+e.target.value);
+$('push').onclick=()=>set(.4);$('pull').onclick=()=>set(1.2);
+$('auto').onclick=()=>{auto=!auto;paused=false;phase=Math.acos(Math.max(-1,Math.min(1,(v-.8)/.4)))/2;if(!auto)target=v;labels()};
+$('pause').onclick=()=>{paused=!paused;labels()};
+$('reset').onclick=()=>{set(1.2);v=1.2;out=ret=0};
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το κέντρο βάρους σε κίνηση</title>
+<meta name="claude:search" content="Προσομοίωση στα ελληνικά του κέντρου βάρους του ανθρώπινου σώματος σε στάση, βάδισμα και τρέξιμο, με τροχιά και γράφημα ύψους. Ο χρήστης αλλάζει τη στάση του σώματος και την ταχύτητα κίνησης.">
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#22201e;--mute:#6b6560;--line:#ddd6cf;--com:#d81b60}
+@media (prefers-color-scheme:dark){:root{--bg:#191716;--card:#242120;--ink:#f1ece8;--mute:#a9a19b;--line:#3b3634;--com:#ff5c93}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Το κέντρο βάρους σε κίνηση</h1>
+<p>Η ροζ κουκκίδα δείχνει το κέντρο βάρους. Πού βρίσκεται όταν στέκεσαι, περπατάς ή τρέχεις;</p>
+<style>
+canvas{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0;align-items:center}
+button,select{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#info{background:var(--card);border-left:5px solid var(--com);border-radius:8px;padding:10px 14px}
+</style>
+<div class="row" id="modes"><button data-m="stand">Στάση</button><button data-m="walk">Βάδισμα</button><button data-m="run">Τρέξιμο</button></div>
+<canvas id="c" width="720" height="400" aria-label="Ανθρώπινη φιγούρα με σημειωμένο το κέντρο βάρους"></canvas>
+<canvas id="g" width="720" height="130" aria-label="Γράφημα του ύψους του κέντρου βάρους"></canvas>
+<div id="info" aria-live="polite"></div>
+<div class="row" id="pose">
+<label>Σκύψιμο <input type="range" id="lean" min="0" max="110" value="0"></label>
+<label>Ανύψωση χεριών <input type="range" id="arms" min="0" max="180" value="0"></label>
+</div>
+<div class="row" id="gait">
+<button id="pause">Παύση</button>
+<label>Ταχύτητα <select id="sp"><option value="1">Πραγματική</option><option value="0.5">Μισή</option><option value="0.2" selected>Αργή κίνηση</option></select></label>
+<label>Καρέ-καρέ <input type="range" id="ph" min="0" max="99" value="0"></label>
+</div>
+<div class="row"><label><input type="checkbox" id="seg"> Δείξε το κέντρο βάρους κάθε μέλους</label></div>
+<h2>Συζητάμε</h2>
+<ol>
+<li>Πότε βρίσκεται ψηλότερα το κέντρο βάρους στο βάδισμα; Και στο τρέξιμο;</li>
+<li>Σκύψε πολύ. Μπορεί το κέντρο βάρους να βρεθεί έξω από το σώμα;</li>
+<li>Γιατί η λεκάνη πηγαίνει προς τα πίσω όταν σκύβουμε;</li>
+<li>Δοκίμασε: στάσου με πλάτη και φτέρνες στον τοίχο και προσπάθησε να ακουμπήσεις τα δάχτυλα των ποδιών. Τι γίνεται;</li>
+</ol>
+<p>Μοντέλο: ενήλικας 1,70 m σε πλάγια όψη. Το κέντρο βάρους υπολογίζεται από τις μάζες των μελών (τυπικά ποσοστά κατά Winter). Η κίνηση των αρθρώσεων είναι απλοποιημένη, όχι μέτρηση από πραγματικό άνθρωπο.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c').getContext('2d'),g=$('g').getContext('2d');
+const G=360,X=360,PX=1.71,rad=d=>d*Math.PI/180;
+let mode='walk',t=0,play=true,last=performance.now(),dist=0;
+// μήκος από κάτω (0 rad = προς τα κάτω, θετικό = προς τα εμπρός)
+const polar=(p,a,l)=>[p[0]+Math.sin(a)*l,p[1]+Math.cos(a)*l];
+const mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+function leg(hip,ank){
+  const a=73,b=72,dx=ank[0]-hip[0],dy=ank[1]-hip[1],d=Math.min(Math.hypot(dx,dy),a+b-.01);
+  const dir=Math.atan2(dx,dy),k=Math.acos((a*a+d*d-b*b)/(2*a*d)),knee=polar(hip,dir+k,a);
+  return [knee,polar(hip,dir,d)];
+}
+const P={walk:{D:.6,T:1.1,x:40,lift:22,h:p=>141+4*Math.cos(4*Math.PI*(p-.3)),lean:4,arm:22,elbow:20},
+         run:{D:.35,T:.72,x:40,lift:62,h:p=>134-8*Math.cos(4*Math.PI*(p-.175)),lean:11,arm:42,elbow:85}};
+function foot(m,p){
+  if(p<m.D)return [m.x-2*m.x*p/m.D,0,true];
+  const u=(p-m.D)/(1-m.D);return [-m.x*Math.cos(Math.PI*u),m.lift*Math.sin(Math.PI*u),false];
+}
+function build(hip,lean,armA,elbow,feet){
+  const sh=polar(hip,Math.PI-lean,90),head=polar(sh,Math.PI-lean,30);
+  const segs=[{m:.497,p:mix(sh,hip,.5)},{m:.081,p:head}],limbs=feet.map((f,i)=>{
+    const [knee,ank]=leg(hip,f),toe=[ank[0]+28,ank[1]+4],el=polar(sh,armA[i],55),ha=polar(el,armA[i]+elbow,70);
+    segs.push({m:.1,p:mix(hip,knee,.433)},{m:.0465,p:mix(knee,ank,.433)},{m:.0145,p:mix(ank,toe,.5)},{m:.028,p:mix(sh,el,.436)},{m:.022,p:mix(el,ha,.682)});
+    return {knee,ank,toe,el,ha};
+  });
+  const com=[0,1].map(k=>segs.reduce((s,q)=>s+q.m*q.p[k],0));
+  return {hip,sh,head,limbs,segs,com};
+}
+function body(p){
+  if(mode==='stand'){
+    const l=rad(+$('lean').value),a=rad(+$('arms').value),feet=[[X,G-6],[X+4,G-6]];
+    let hx=X,b;
+    for(let i=0;i<6;i++){b=build([hx,G-149.5],l,[a,a],0,feet);hx+=X+10-b.com[0];hx=Math.max(X-60,Math.min(X+10,hx))}
+    return build([hx,G-6-Math.min(144,Math.sqrt(145*145-(hx-X)**2))],l,[a,a],0,feet);
+  }
+  const m=P[mode],ps=[p,(p+.5)%1],hip=[X,G-6-m.h(p)];
+  const feet=ps.map(q=>{const [x,y]=foot(m,q);return [X+x,G-6-y]});
+  return build(hip,rad(m.lean),ps.map(q=>-rad(m.arm)*Math.cos(2*Math.PI*q)),rad(m.elbow),feet);
+}
+const hcm=b=>(G-b.com[1])/PX;
+function line(pts,w,col){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.lineWidth=w;c.strokeStyle=col;c.lineCap=c.lineJoin='round';c.stroke()}
+function dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
+function draw(){
+  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink'),mute=css.getPropertyValue('--mute'),pink=css.getPropertyValue('--com');
+  const b=body(t);
+  c.clearRect(0,0,720,400);
+  line([[0,G+6],[720,G+6]],2,mute);
+  for(let x=-(dist%60);x<720;x+=60)line([[x,G+8],[x-10,G+20]],2,mute);
+  const limb=(l,col)=>{line([b.hip,l.knee,l.ank,l.toe],13,col);line([b.sh,l.el,l.ha],10,col)};
+  limb(b.limbs[1],mute);
+  line([b.hip,b.sh],24,ink);dot(...b.head,20,ink);
+  limb(b.limbs[0],ink);
+  if(mode!=='stand'){
+    // τροχιά: πού ήταν το κέντρο βάρους τον τελευταίο κύκλο
+    const m=P[mode],v=2*m.x/m.D;
+    const tr=[];for(let k=0;k<=80;k++){const q=((t-k/80)%1+1)%1,a=body(q);tr.push([a.com[0]-v*k/80,a.com[1]])}
+    line(tr,3,pink);
+  }else{
+    c.setLineDash([6,5]);line([b.com,[b.com[0],G+6]],2,pink);c.setLineDash([]);
+    line([[X-4,G+6],[X+34,G+6]],7,pink);
+  }
+  if($('seg').checked)for(const s of b.segs)dot(...s.p,2+Math.sqrt(s.m)*9,'#f9a825cc');
+  dot(...b.com,11,'#fff');dot(...b.com,8,pink);
+  graph(b,ink,mute,pink);
+}
+function graph(b,ink,mute,pink){
+  g.clearRect(0,0,720,130);g.font='14px system-ui';g.fillStyle=mute;
+  if(mode==='stand'){
+    g.font='bold 22px system-ui';g.fillStyle=ink;
+    g.fillText(`Ύψος κέντρου βάρους: ${Math.round(hcm(b))} cm`,20,55);
+    g.fillText(`${Math.round(hcm(b)/1.7)}% του ύψους του σώματος (1,70 m)`,20,95);return;
+  }
+  const hs=[];for(let k=0;k<=200;k++)hs.push(hcm(body(k/200)));
+  const lo=Math.min(...hs),hi=Math.max(...hs),mid=(lo+hi)/2,y=h=>72-(h-mid)*9;
+  g.fillText(`Ύψος κέντρου βάρους σε έναν κύκλο (2 βήματα). Διακύμανση: ${Math.round(hi-lo)} cm`,12,18);
+  g.beginPath();hs.forEach((h,k)=>k?g.lineTo(20+k*3.4,y(h)):g.moveTo(20,y(h)));g.strokeStyle=pink;g.lineWidth=3;g.stroke();
+  g.beginPath();g.arc(20+t*680,y(hcm(b)),7,0,7);g.fillStyle=ink;g.fill();
+  g.fillText(`τώρα: ${hcm(b).toFixed(0)} cm`,12,122);
+}
+const TEXT={stand:'<b>Στάση:</b> όρθιος, το κέντρο βάρους βρίσκεται λίγο κάτω από τον αφαλό, μέσα στη λεκάνη. Ισορροπείς όσο η κατακόρυφος από αυτό πέφτει μέσα στη βάση στήριξης (πέλματα).',
+ walk:'<b>Βάδισμα:</b> ένα πόδι πατά πάντα στο έδαφος. Το κέντρο βάρους είναι ψηλότερα όταν το σώμα περνά πάνω από το πόδι στήριξης, και χαμηλότερα όταν πατούν και τα δύο.',
+ run:'<b>Τρέξιμο:</b> υπάρχει φάση πτήσης, χωρίς κανένα πόδι στο έδαφος. Το κέντρο βάρους είναι χαμηλότερα στο μέσο της στήριξης και ψηλότερα στην πτήση.'};
+function setMode(m){
+  mode=m;document.querySelectorAll('#modes button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.m===m));
+  $('pose').style.display=m==='stand'?'':'none';$('gait').style.display=m==='stand'?'none':'';$('info').innerHTML=TEXT[m];
+}
+$('modes').onclick=e=>{if(e.target.dataset.m)setMode(e.target.dataset.m)};
+$('pause').onclick=()=>{play=!play;$('pause').textContent=play?'Παύση':'Αναπαραγωγή'};
+$('ph').oninput=e=>{if(play)$('pause').click();t=+e.target.value/100};
+function tick(now){
+  const dt=Math.min((now-last)/1000,.1);last=now;
+  if(play&&mode!=='stand'){const m=P[mode],d=dt*+$('sp').value/m.T;t=(t+d)%1;dist+=d*2*m.x/m.D;$('ph').value=Math.floor(t*100)}
+  draw();requestAnimationFrame(tick);
+}
+setMode('walk');requestAnimationFrame(tick);
+</script>
+</body>
+</html>

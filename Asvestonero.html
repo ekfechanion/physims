@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ασβεστόνερο και εκπνοή</title>
+<meta name="claude:search" content="Προσομοίωση στα ελληνικά του πειράματος με ασβεστόνερο: φύσημα με καλαμάκι, θόλωμα από διοξείδιο του άνθρακα και σύγκριση με αέρα του δωματίου. Με χημικές εξισώσεις, οδηγίες ασφαλείας και ερωτήσεις.">
+<style>
+:root{--bg:#f7f5f2;--card:#fff;--ink:#22201e;--mute:#6b6560;--line:#ddd6cf}
+@media (prefers-color-scheme:dark){:root{--bg:#191716;--card:#242120;--ink:#f1ece8;--mute:#a9a19b;--line:#3b3634}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Ασβεστόνερο και εκπνοή</h1>
+<p>Κράτα πατημένο ένα κουμπί. Πότε θα πάψει να φαίνεται ο σταυρός πίσω από τον σωλήνα;</p>
+<style>
+canvas{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.go{background:#2e7d32;color:#fff;border:0;font-weight:700;padding:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0;align-items:center}
+#say{background:var(--card);border-left:5px solid #2e7d32;border-radius:8px;padding:10px 14px;min-height:3em}
+</style>
+<canvas id="c" width="720" height="340" aria-label="Δύο δοκιμαστικοί σωλήνες με ασβεστόνερο"></canvas>
+<div class="two"><button class="go" id="b0">Φύσα με το καλαμάκι</button><button class="go" id="b1">Διοχέτευσε αέρα δωματίου</button></div>
+<div class="two"><div class="box" id="i0"></div><div class="box" id="i1"></div></div>
+<div id="say" aria-live="polite"></div>
+<div class="row"><label><input type="checkbox" id="fast"> Γρήγορος χρόνος (×10)</label><label><input type="checkbox" id="eq"> Χημικές εξισώσεις</label><button id="reset">Νέο ασβεστόνερο</button></div>
+<div class="box" id="eqs" hidden>Θόλωμα: <b>Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O</b><br>Περίσσεια CO₂: <b>CaCO₃ + CO₂ + H₂O ⇌ Ca(HCO₃)₂</b><br>Κυτταρική αναπνοή: <b>C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ενέργεια</b></div>
+<h2>Στην τάξη</h2>
+<p><b>Υλικά:</b> διαυγές (φιλτραρισμένο) ασβεστόνερο, 2 δοκιμαστικοί σωλήνες ή ποτήρια, καλαμάκια μιας χρήσης, αντλία ή μεγάλη σύριγγα για τον αέρα του δωματίου.</p>
+<p><b>Ασφάλεια:</b> το ασβεστόνερο είναι αλκαλικό και ερεθίζει, ιδίως τα μάτια. Γυαλιά προστασίας για όλους. Φυσάμε απαλά και <b>ποτέ δεν ρουφάμε</b>. Βάζουμε λίγο υγρό, σε ψηλό δοχείο, και κάθε μαθητής έχει δικό του καλαμάκι. Αν πέσει στα μάτια, ξέπλυμα με άφθονο νερό για αρκετά λεπτά και ιατρική βοήθεια.</p>
+<h2>Από το κύτταρο στο καλαμάκι</h2>
+<p><b>Κύτταρα</b> (παράγουν CO₂) → <b>αίμα</b> (το μεταφέρει, κυρίως ως HCO₃⁻) → <b>δεξιά καρδιά</b> → <b>πνεύμονες</b> (κυψελίδες) → <b>εκπνοή</b></p>
+<ol>
+<li>Γιατί χρειαζόμαστε και τον δεύτερο σωλήνα με τον αέρα του δωματίου;</li>
+<li>Τι ρόλο έχει το κυκλοφορικό και τι το αναπνευστικό σύστημα στη διαδρομή του CO₂;</li>
+<li>Τι θα συνέβαινε με το θόλωμα αν φυσούσες αμέσως μετά από τρέξιμο;</li>
+</ol>
+<p>Μοντέλο: 20 mL κορεσμένου ασβεστόνερου (περίπου 0,020 M), ροή αέρα 50 mL/s, CO₂ περίπου 4% στην εκπνοή και 0,04% στον αέρα. Θεωρείται ότι όλο το CO₂ δεσμεύεται, άρα οι πραγματικοί χρόνοι είναι μεγαλύτεροι. Με την εκπνοή το ίζημα ξαναδιαλύεται αργά και μόνο εν μέρει.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+const N0=4e-4,FRAC=[.04,.0004],FLOW=50;
+let T,held=[false,false],last=performance.now();
+function reset(){T=[0,1].map(()=>({t:0,co2:0,solid:0,free:N0,re:0,settle:0}))}
+const num=(x,d)=>x.toFixed(d).replace('.',',');
+const bub=[[],[]];
+function step(dt){
+  T.forEach((s,i)=>{
+    if(!held[i]){s.settle=Math.min(1,s.settle+dt/40);return}
+    const sim=dt*($('fast').checked?10:1),n=FLOW*sim*FRAC[i]/24500;
+    s.t+=sim;s.co2+=n;s.settle=Math.max(0,s.settle-dt);
+    const x=Math.min(n,s.free);s.free-=x;s.solid+=x;
+    // περίσσεια CO₂: αργή, μερική επαναδιάλυση (έως περίπου 15%)
+    if(n>x){const r=Math.min((n-x)*.3,Math.max(0,.15*N0-s.re));s.re+=r;s.solid-=r}
+    if(Math.random()<dt*14)bub[i].push({x:(Math.random()-.5)*20,y:300,r:3+Math.random()*4});
+  });
+  bub.forEach((b,i)=>{for(const p of b)p.y-=130*dt;bub[i]=b.filter(p=>p.y>130)});
+}
+function draw(){
+  const ink=getComputedStyle(document.body).color;
+  g.clearRect(0,0,720,340);g.textAlign='center';g.font='bold 16px system-ui';
+  [180,540].forEach((x,i)=>{
+    const s=T[i],m=s.solid/N0;
+    const tube=()=>{g.beginPath();g.moveTo(x-60,70);g.lineTo(x-60,260);g.arc(x,260,60,Math.PI,0,true);g.lineTo(x+60,70)};
+    g.strokeStyle=ink;g.lineWidth=10;g.beginPath();g.moveTo(x-28,192);g.lineTo(x+28,248);g.moveTo(x+28,192);g.lineTo(x-28,248);g.stroke();
+    g.save();tube();g.clip();
+    g.fillStyle='rgba(150,200,230,.25)';g.fillRect(x-60,130,120,200);
+    g.fillStyle=`rgba(236,236,230,${Math.min(.98,m*1.15*(1-.6*s.settle))})`;g.fillRect(x-60,130,120,200);
+    g.fillStyle='#d8d8d0';g.fillRect(x-60,320-35*m*s.settle,120,40);
+    g.restore();
+    tube();g.lineWidth=3;g.strokeStyle=ink;g.stroke();
+    g.lineWidth=8;g.strokeStyle=i?'#8d6e63':'#e53935';g.beginPath();g.moveTo(x+(i?0:45),25);g.lineTo(x,80);g.lineTo(x,300);g.stroke();
+    g.strokeStyle='#607d8b';g.lineWidth=2;for(const p of bub[i]){g.beginPath();g.arc(x+p.x,p.y,p.r,0,7);g.stroke()}
+    g.fillStyle=ink;g.fillText(i?'Αέρας δωματίου':'Εκπνοή',x-(i?0:80),30);
+    $('i'+i).textContent=`Χρόνος: ${num(s.t,0)} s · Αέρας: ${num(s.t*FLOW/1000,2)} L · CO₂: ${num(s.co2*1000,3)} mmol · Ίζημα CaCO₃: ${num(s.solid*100*1000,1)} mg`;
+  });
+  const [a,b]=T;
+  $('say').textContent=a.re>.02*N0?'Με παρατεταμένο φύσημα, η περίσσεια CO₂ αρχίζει να διαλύει ξανά ένα μέρος του ιζήματος.'
+    :a.solid>.5*N0?'Το ασβεστόνερο της εκπνοής θόλωσε: σχηματίστηκε αδιάλυτο ανθρακικό ασβέστιο.'+(b.t>0?' Με τον αέρα του δωματίου η αλλαγή είναι πολύ πιο αργή.':' Δοκίμασε τώρα και τον αέρα του δωματίου.')
+    :a.t>0||b.t>0?'Παρατήρησε τον σταυρό πίσω από κάθε σωλήνα.':'Και οι δύο σωλήνες έχουν διαυγές ασβεστόνερο.';
+}
+function tick(now){const dt=Math.min((now-last)/1000,.05);last=now;step(dt);draw();requestAnimationFrame(tick)}
+[0,1].forEach(i=>{const e=$('b'+i),off=()=>held[i]=false;
+  e.onpointerdown=ev=>{held[i]=true;e.setPointerCapture(ev.pointerId)};
+  e.onpointerup=e.onpointercancel=e.onblur=off;
+  e.onkeydown=ev=>{if(ev.code==='Space'||ev.code==='Enter'){ev.preventDefault();held[i]=true}};
+  e.onkeyup=off;e.oncontextmenu=ev=>ev.preventDefault()});
+$('reset').onclick=()=>{reset();bub[0]=[];bub[1]=[]};
+$('eq').onchange=e=>$('eqs').hidden=!e.target.checked;
+reset();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
